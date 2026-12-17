@@ -73,15 +73,47 @@ python app.py
 ```
 Buka browser ke `http://127.0.0.1:5000`.
 
-## 8. Deploy ke Render
-1. Pastikan commit terbaru sudah di-push ke GitHub.
-2. Login ke [Render](https://render.com/) dan hubungkan GitHub jika diminta.
-3. Pilih **New + → Blueprint**, lalu pilih repository proyek ini.
-4. Saat diminta, isi `ADMIN_USERNAME` dan hash `ADMIN_PASSWORD_HASH` yang dibuat secara lokal. Ini menjadi akun Kepala awal. Jangan mengisi kata sandi mentah atau menambahkannya ke file proyek. `OWNER_USERNAME`/`OWNER_PASSWORD_HASH` hanya diperlukan jika ingin membuat akun Owner awal saat deployment pertama.
-5. Tinjau layanan dari `render.yaml`, pilih **Apply**, lalu tunggu build dan deploy selesai.
-6. Buka URL `onrender.com` dan masuk dengan kredensial Kepala. Kepala dapat membuat akun Petugas; kredensial sementara ditampilkan sekali dan harus diganti saat login pertama. Role Owner dapat dibuat dengan konfigurasi awal atau perintah CLI `create-user`.
+## 8. Deploy ke PythonAnywhere
+1. Daftar akun Beginner gratis di [PythonAnywhere](https://www.pythonanywhere.com/registration/register/beginner/) dan verifikasi email.
+2. Buka **Consoles → Bash**, lalu clone repository publik dan pasang dependensi:
+   ```bash
+   git clone https://github.com/Fialutfiara/sistem-pencatatan-stok-gudang-nusa-tech.git
+   cd sistem-pencatatan-stok-gudang-nusa-tech
+   mkvirtualenv --python=/usr/bin/python3.13 nusa-tech
+   pip install -r requirements.txt
+   ```
+   Jika versi Python tersebut tidak tersedia, pilih versi yang tersedia di PythonAnywhere dan gunakan versi sama saat membuat Web App.
+3. Buat Web App lewat **Web → Add a new web app → Manual configuration**. Pilih versi Python yang sama, atur virtualenv ke `~/.virtualenvs/nusa-tech`, dan isi source code serta working directory dengan `/home/<username>/sistem-pencatatan-stok-gudang-nusa-tech`.
+4. Di Bash console, buat kunci sesi acak dan catat secara privat:
+   ```bash
+   python -c "import secrets; print(secrets.token_hex(32))"
+   ```
+   Buka tautan WSGI configuration file dari halaman **Web**. Pada bagian Flask, atur path proyek dan variabel rahasia berikut sebelum mengimpor aplikasi:
+   ```python
+   import os
+   import sys
 
-Konfigurasi Blueprint memasang dependensi, membuat tabel/kategori awal, menjalankan Gunicorn, dan membuat `SECRET_KEY` otomatis. Rute `/health` dipakai untuk pemeriksaan kesehatan tanpa membuka data persediaan. Paket Free memakai SQLite pada disk sementara; data dapat hilang ketika layanan dibuat ulang atau di-deploy ulang. Gunakan hanya untuk demo, bukan catatan stok penting.
+   project_home = "/home/<username>/sistem-pencatatan-stok-gudang-nusa-tech"
+   if project_home not in sys.path:
+       sys.path.insert(0, project_home)
+
+   os.environ["SECRET_KEY"] = "<kunci-acak-yang-dibuat-di-console>"
+   os.environ["SESSION_COOKIE_SECURE"] = "1"
+
+   from app import app as application
+   ```
+   Ganti `<username>` dengan username PythonAnywhere Anda. File WSGI ini bersifat privat; jangan masukkan kunci ke Git atau bagikan di chat.
+5. Inisialisasi database dan buat akun Kepala dari Bash console:
+   ```bash
+   cd ~/sistem-pencatatan-stok-gudang-nusa-tech
+   workon nusa-tech
+   python -m flask --app app init-db
+   python -m flask --app app create-user
+   ```
+   Saat diminta role, masukkan `kepala`; kata sandi dimasukkan secara tersembunyi dan minimal 12 karakter.
+6. Kembali ke halaman **Web**, tekan **Reload**, lalu buka `https://<username>.pythonanywhere.com`. Periksa `https://<username>.pythonanywhere.com/health`; login memakai akun Kepala yang baru dibuat.
+
+Paket Beginner gratis membatasi resource dan akses internet keluar; sesuai untuk demo, bukan sistem stok penting. Simpan backup database secara rutin. File `render.yaml` tetap tersedia jika nanti memilih Render.
 
 ## 9. Role dan dashboard
 - **Petugas:** melihat barang, riwayat, stok menipis, dan total stok; mencatat nota masuk/keluar; mengganti kata sandi sendiri.
@@ -115,8 +147,9 @@ Relasi:
 ## Catatan penting
 - Semua halaman data membutuhkan akun. Izin diperiksa di server, bukan hanya dengan menyembunyikan menu.
 - Login awal Kepala dapat disiapkan lewat environment; akun Petugas wajib mengganti kata sandi sementara saat login pertama.
-- `SECRET_KEY` digunakan untuk perlindungan CSRF dan sesi login. Render membuat nilai acak otomatis.
-- Paket Free Render memakai SQLite pada disk sementara. Data dapat hilang saat layanan dibuat ulang atau di-deploy ulang; jangan gunakan untuk catatan stok penting tanpa penyimpanan persisten dan backup.
+- `SECRET_KEY` digunakan untuk perlindungan CSRF dan sesi login. Pada PythonAnywhere, atur nilainya di WSGI file privat; jangan commit atau bagikan nilainya.
+- Gunakan `SESSION_COOKIE_SECURE=1` pada hosting HTTPS agar cookie sesi hanya dikirim melalui koneksi aman.
+- Database SQLite berada di folder `instance/`; backup rutin tetap diperlukan sebelum update atau perubahan konfigurasi.
 - Stok awal produk yang lebih dari nol dicatat sebagai transaksi masuk.
 - Jangan mengedit `current_stock` secara manual di database; gunakan transaksi stok agar riwayat tetap konsisten.
 - Untuk penggunaan nyata, tambahkan backup rutin, audit stok fisik, dan pengaturan deployment yang aman.

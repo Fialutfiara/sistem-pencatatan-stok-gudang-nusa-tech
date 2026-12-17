@@ -26,7 +26,10 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = bool(os.environ.get("RENDER_EXTERNAL_HOSTNAME"))
+app.config["SESSION_COOKIE_SECURE"] = (
+    bool(os.environ.get("RENDER_EXTERNAL_HOSTNAME"))
+    or os.environ.get("SESSION_COOKIE_SECURE", "").strip().lower() in {"1", "true", "yes"}
+)
 ROLE_NAMES = {"petugas": "Petugas", "kepala": "Kepala", "owner": "Owner"}
 SYSTEM_USERNAME = "_system"
 
