@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Catat Transaksi · Nusa Tech{% endblock %}
+{% block content %}
+<section class="form-card wide">
+  <div class="eyebrow">PERGERAKAN PERSEDIAAN</div><h1>Catat Barang Masuk / Keluar</h1><p class="muted">Stok akan diperbarui setelah transaksi berhasil disimpan.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Produk</label><select name="product_id" required><option value="">Pilih produk</option>{% for product in products %}<option value="{{ product.id }}">{{ product.name }} — stok {{ product.current_stock }} unit</option>{% endfor %}</select>
+    <label>Jenis transaksi</label><select name="type" required><option value="">Pilih jenis transaksi</option><option value="masuk">Barang masuk (+ stok)</option><option value="keluar">Barang keluar (− stok)</option></select>
+    <div class="two-col"><div><label>Jumlah (unit)</label><input type="number" name="quantity" min="1" required placeholder="Contoh: 10"></div><div><label>Tanggal transaksi</label><input type="date" name="transaction_date" value="{{ today }}" required></div></div>
+    <label>Catatan (opsional)</label><input name="notes" maxlength="255" placeholder="Contoh: Pembelian dari pemasok">
+    <div class="notice">Pastikan jenis transaksi dan jumlah sesuai kondisi fisik barang. Barang keluar tidak dapat melebihi stok tersedia.</div>
+    <div class="form-actions"><a class="button secondary" href="{{ url_for('dashboard') }}">Batal</a><button class="button primary" type="submit">Simpan transaksi</button></div>
+  </form>
+</section>
+{% endblock %}

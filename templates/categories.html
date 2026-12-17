@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Kategori · Nusa Tech{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">KELOMPOK PRODUK</div><h1>Kategori Produk</h1><p class="muted">Pilih kategori untuk melihat produk di dalamnya.</p></div></div>
+<div class="category-grid">
+{% for category in categories %}
+<a class="category-card" href="{{ url_for('category_detail', category_id=category.id) }}">
+  <div class="category-icon">{{ '▣' if 'Elektronik' in category.name else '⌘' }}</div>
+  <h2>{{ category.name }}</h2>
+  <p>{{ category.products|length }} jenis produk</p>
+  <span class="card-link">Lihat produk →</span>
+</a>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if product else 'Tambah' }} Produk · Nusa Tech{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('products') }}">Produk</a> / {{ 'Edit' if product else 'Tambah produk' }}</div>
+<section class="form-card">
+  <div class="eyebrow">MASTER PRODUK</div><h1>{{ 'Edit Produk' if product else 'Tambah Produk' }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nama produk</label><input name="name" required maxlength="120" value="{{ product.name if product else '' }}" placeholder="Contoh: Keyboard">
+    <label>Kategori</label><select name="category_id" required>
+      <option value="">Pilih kategori</option>
+      {% for category in categories %}<option value="{{ category.id }}" {% if product and product.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+    </select>
+    {% if not product %}<label>Stok awal (unit)</label><input type="number" name="opening_stock" min="0" value="0" required><p class="small muted">Jika stok awal lebih dari 0, sistem juga mencatatnya sebagai transaksi barang masuk.</p>{% else %}<p class="notice">Stok saat ini: <strong>{{ product.current_stock }} unit</strong>. Perubahan stok dilakukan melalui menu Catat Stok, bukan di formulir edit.</p>{% endif %}
+    <div class="form-actions"><a class="button secondary" href="{{ url_for('products') }}">Batal</a><button class="button primary" type="submit">Simpan</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Masuk · Nusa Tech Inventory{% endblock %}
+{% block content %}
+<section class="login-card">
+  <p class="eyebrow">AREA ADMINISTRATOR</p>
+  <h1>Masuk</h1>
+  {% if setup_required %}
+    <div class="notice">Akses belum dikonfigurasi. Atur ADMIN_USERNAME dan ADMIN_PASSWORD_HASH pada environment aplikasi.</div>
+  {% else %}
+    <p class="muted">Masuk untuk mengelola data persediaan.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required>
+      <label for="password">Kata sandi</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="primary full" type="submit">Masuk</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

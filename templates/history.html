@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Stok · Nusa Tech{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">AUDIT PERSEDIAAN</div><h1>Riwayat Transaksi</h1><p class="muted">Telusuri barang masuk dan keluar berdasarkan produk, jenis, atau tanggal.</p></div><a class="button primary" href="{{ url_for('transaction_add') }}">+ Catat transaksi</a></div>
+<section class="panel">
+<form method="get" class="filters">
+  <div><label>Produk</label><select name="product_id"><option value="">Semua produk</option>{% for product in products %}<option value="{{ product.id }}" {% if selected_product == product.id %}selected{% endif %}>{{ product.name }}</option>{% endfor %}</select></div>
+  <div><label>Jenis</label><select name="type"><option value="">Semua jenis</option><option value="masuk" {% if selected_type == 'masuk' %}selected{% endif %}>Barang masuk</option><option value="keluar" {% if selected_type == 'keluar' %}selected{% endif %}>Barang keluar</option></select></div>
+  <div><label>Dari tanggal</label><input type="date" name="start_date" value="{{ start_date }}"></div>
+  <div><label>Sampai tanggal</label><input type="date" name="end_date" value="{{ end_date }}"></div>
+  <div class="filter-actions"><button class="button primary" type="submit">Filter</button><a class="button secondary" href="{{ url_for('history') }}">Reset</a></div>
+</form>
+{% if transactions %}<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>ID Transaksi</th><th>Produk</th><th>Jenis</th><th>Jumlah</th><th>Catatan</th></tr></thead><tbody>
+{% for t in transactions %}<tr><td>{{ t.transaction_date.strftime('%d-%m-%Y') }}</td><td>TR-{{ '%05d'|format(t.id) }}</td><td>{{ t.product.name }}</td><td><span class="pill {{ t.type }}">{{ 'Barang masuk' if t.type == 'masuk' else 'Barang keluar' }}</span></td><td>{{ t.quantity }} unit</td><td>{{ t.notes or '—' }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">Tidak ada transaksi yang cocok dengan filter.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Nusa Tech{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">RINGKASAN TOKO</div><h1>Dashboard</h1><p class="muted">Ringkasan persediaan Toko Nusa Tech.</p></div>
+  <a class="button primary" href="{{ url_for('transaction_add') }}">+ Catat transaksi</a>
+</div>
+<div class="stats">
+  <article class="stat"><span>Total jenis produk</span><strong>{{ product_count }}</strong></article>
+  <article class="stat"><span>Total stok tersedia</span><strong>{{ total_stock }}</strong><small>unit</small></article>
+  <article class="stat"><span>Total unit masuk</span><strong>{{ incoming }}</strong><small>unit sepanjang riwayat</small></article>
+  <article class="stat"><span>Total unit keluar</span><strong>{{ outgoing }}</strong><small>unit sepanjang riwayat</small></article>
+</div>
+<section class="panel">
+  <div class="section-head"><h2>Transaksi terbaru</h2><a href="{{ url_for('history') }}">Lihat semua →</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jenis</th><th>Jumlah</th><th>Catatan</th></tr></thead><tbody>
+  {% for t in recent %}<tr><td>{{ t.transaction_date.strftime('%d-%m-%Y') }}</td><td>{{ t.product.name }}</td><td><span class="pill {{ t.type }}">{{ 'Barang masuk' if t.type == 'masuk' else 'Barang keluar' }}</span></td><td>{{ t.quantity }} unit</td><td>{{ t.notes or '—' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">Belum ada transaksi. Tambahkan produk lalu catat stok masuk atau keluar.</p>{% endif %}
+</section>
+{% endblock %}
