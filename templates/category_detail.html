@@ -2,11 +2,11 @@
 {% block title %}{{ category.name }} · Nusa Tech{% endblock %}
 {% block content %}
 <div class="breadcrumbs"><a href="{{ url_for('categories') }}">Kategori</a> / {{ category.name }}</div>
-<div class="page-heading"><div><div class="eyebrow">DAFTAR PRODUK</div><h1>{{ category.name }}</h1><p class="muted">Pilih produk dan pantau stok terkini.</p></div><a class="button primary" href="{{ url_for('product_add') }}">+ Tambah produk</a></div>
+<div class="page-heading"><div><div class="eyebrow">DAFTAR PRODUK</div><h1>{{ category.name }}</h1><p class="muted">Pilih produk dan pantau stok terkini.</p></div>{% if current_user.role == 'kepala' %}<a class="button primary" href="{{ url_for('product_add') }}">+ Tambah produk</a>{% endif %}</div>
 <section class="panel">
 {% if products %}
 <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nama produk</th><th>Stok terkini</th><th>Aksi</th></tr></thead><tbody>
-{% for product in products %}<tr><td>PR-{{ '%04d'|format(product.id) }}</td><td><strong>{{ product.name }}</strong></td><td><span class="stock {{ 'low' if product.current_stock <= 5 else '' }}">{{ product.current_stock }} unit</span></td><td><a href="{{ url_for('product_edit', product_id=product.id) }}">Edit</a> · <a href="{{ url_for('history', product_id=product.id) }}">Riwayat</a></td></tr>{% endfor %}
+{% for product in products %}<tr><td>PR-{{ '%04d'|format(product.id) }}</td><td><strong>{{ product.name }}</strong></td><td><span class="stock {{ 'low' if product.current_stock < product.minimum_stock else '' }}">{{ product.current_stock }} unit</span></td><td>{% if current_user.role == 'kepala' %}<a href="{{ url_for('product_edit', product_id=product.id) }}">Edit</a> · {% endif %}<a href="{{ url_for('history', product_id=product.id) }}">Riwayat</a></td></tr>{% endfor %}
 </tbody></table></div>
 {% else %}<p class="empty">Belum ada produk dalam kategori ini. Klik “Tambah produk” untuk memulai.</p>{% endif %}
 </section>

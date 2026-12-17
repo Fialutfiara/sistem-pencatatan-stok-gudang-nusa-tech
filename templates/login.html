@@ -2,12 +2,12 @@
 {% block title %}Masuk · Nusa Tech Inventory{% endblock %}
 {% block content %}
 <section class="login-card">
-  <p class="eyebrow">AREA ADMINISTRATOR</p>
+  <p class="eyebrow">AREA PENGGUNA</p>
   <h1>Masuk</h1>
   {% if setup_required %}
-    <div class="notice">Akses belum dikonfigurasi. Atur ADMIN_USERNAME dan ADMIN_PASSWORD_HASH pada environment aplikasi.</div>
+    <div class="notice">Akun Kepala belum tersedia. Administrator perlu menginisialisasi database dan membuat akun awal.</div>
   {% else %}
-    <p class="muted">Masuk untuk mengelola data persediaan.</p>
+    <p class="muted">Masuk sesuai akun Petugas, Kepala, atau Owner.</p>
     <form method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="username">Username</label>

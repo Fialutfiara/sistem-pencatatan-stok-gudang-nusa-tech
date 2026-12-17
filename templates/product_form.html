@@ -11,7 +11,8 @@
       <option value="">Pilih kategori</option>
       {% for category in categories %}<option value="{{ category.id }}" {% if product and product.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
     </select>
-    {% if not product %}<label>Stok awal (unit)</label><input type="number" name="opening_stock" min="0" value="0" required><p class="small muted">Jika stok awal lebih dari 0, sistem juga mencatatnya sebagai transaksi barang masuk.</p>{% else %}<p class="notice">Stok saat ini: <strong>{{ product.current_stock }} unit</strong>. Perubahan stok dilakukan melalui menu Catat Stok, bukan di formulir edit.</p>{% endif %}
+    <label>Batas minimum stok (unit)</label><input type="number" name="minimum_stock" min="0" value="{{ product.minimum_stock if product else 5 }}" required>
+    {% if not product %}<label>Stok awal (unit)</label><input type="number" name="opening_stock" min="0" value="0" required><p class="small muted">Jika stok awal lebih dari 0, sistem juga mencatatnya sebagai transaksi barang masuk.</p>{% else %}<p class="notice">Stok saat ini: <strong>{{ product.current_stock }} unit</strong>. Perubahan stok dilakukan melalui transaksi, bukan formulir edit.</p>{% endif %}
     <div class="form-actions"><a class="button secondary" href="{{ url_for('products') }}">Batal</a><button class="button primary" type="submit">Simpan</button></div>
   </form>
 </section>

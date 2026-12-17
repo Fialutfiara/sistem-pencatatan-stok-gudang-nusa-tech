@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Akun Petugas · Nusa Tech{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">MANAJEMEN AKUN</div><h1>Akun Petugas</h1><p class="muted">Kepala dapat membuat dan menonaktifkan akun Petugas.</p></div></div>
+{% if new_account %}
+<section class="notice"><strong>Kata sandi sementara untuk {{ new_account.username }}.</strong> Nilai ini hanya ditampilkan sekarang. Berikan secara pribadi; Petugas wajib menggantinya saat masuk.
+  <p><code>{{ new_account.password }}</code></p>
+</section>
+{% endif %}
+<section class="form-card wide">
+  <h2>Tambah Petugas</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username</label><input name="username" minlength="3" maxlength="80" required>
+    <div class="notice">Sistem membuat kata sandi sementara sekali pakai; Petugas wajib menggantinya saat masuk pertama kali.</div>
+    <div class="form-actions"><button class="button primary" type="submit">Buat akun</button></div>
+  </form>
+</section>
+<section class="panel">
+  <div class="section-head"><h2>Daftar Petugas</h2></div>
+  {% if staff %}<div class="table-wrap"><table><thead><tr><th>Username</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+  {% for user in staff %}<tr><td>{{ user.username }}</td><td>{{ 'Aktif' if user.is_active else 'Nonaktif' }}</td><td>
+    {% if user.is_active %}<form class="inline-form" action="{{ url_for('user_reset_password', user_id=user.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">Reset sandi</button></form> · <form class="inline-form" action="{{ url_for('user_deactivate', user_id=user.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">Nonaktifkan</button></form>{% else %}<form class="inline-form" action="{{ url_for('user_activate', user_id=user.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">Aktifkan</button></form>{% endif %}
+  </td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="empty">Belum ada akun Petugas.</p>{% endif %}
+</section>
+{% endblock %}

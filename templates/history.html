@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Riwayat Stok · Nusa Tech{% endblock %}
 {% block content %}
-<div class="page-heading"><div><div class="eyebrow">AUDIT PERSEDIAAN</div><h1>Riwayat Transaksi</h1><p class="muted">Telusuri barang masuk dan keluar berdasarkan produk, jenis, atau tanggal.</p></div><a class="button primary" href="{{ url_for('transaction_add') }}">+ Catat transaksi</a></div>
+<div class="page-heading"><div><div class="eyebrow">AUDIT PERSEDIAAN</div><h1>Riwayat Transaksi</h1><p class="muted">Telusuri barang masuk dan keluar berdasarkan produk, jenis, atau tanggal.</p></div>{% if current_user.role in ('petugas', 'kepala') %}<a class="button primary" href="{{ url_for('transaction_add') }}">+ Catat transaksi</a>{% endif %}</div>
 <section class="panel">
 <form method="get" class="filters">
   <div><label>Produk</label><select name="product_id"><option value="">Semua produk</option>{% for product in products %}<option value="{{ product.id }}" {% if selected_product == product.id %}selected{% endif %}>{{ product.name }}</option>{% endfor %}</select></div>
@@ -10,8 +10,8 @@
   <div><label>Sampai tanggal</label><input type="date" name="end_date" value="{{ end_date }}"></div>
   <div class="filter-actions"><button class="button primary" type="submit">Filter</button><a class="button secondary" href="{{ url_for('history') }}">Reset</a></div>
 </form>
-{% if transactions %}<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>ID Transaksi</th><th>Produk</th><th>Jenis</th><th>Jumlah</th><th>Catatan</th></tr></thead><tbody>
-{% for t in transactions %}<tr><td>{{ t.transaction_date.strftime('%d-%m-%Y') }}</td><td>TR-{{ '%05d'|format(t.id) }}</td><td>{{ t.product.name }}</td><td><span class="pill {{ t.type }}">{{ 'Barang masuk' if t.type == 'masuk' else 'Barang keluar' }}</span></td><td>{{ t.quantity }} unit</td><td>{{ t.notes or '—' }}</td></tr>{% endfor %}
+{% if transactions %}<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>ID Transaksi</th><th>Produk</th><th>Jenis</th><th>Jumlah</th><th>Petugas</th><th>Status / Catatan</th>{% if current_user.role == 'kepala' %}<th>Aksi</th>{% endif %}</tr></thead><tbody>
+{% for t in transactions %}<tr><td>{{ t.transaction_date.strftime('%d-%m-%Y') }}</td><td>TR-{{ '%05d'|format(t.id) }}</td><td>{{ t.product.name }}</td><td><span class="pill {{ t.type }}">{{ 'Barang masuk' if t.type == 'masuk' else 'Barang keluar' }}</span></td><td>{{ t.quantity }} unit</td><td>{{ t.user.username if t.user and t.user.username != '_system' else 'Sistem' }}</td><td>{% if t.cancelled_at %}<strong>Dibatalkan</strong><br><span class="small muted">{{ t.cancel_reason }}</span>{% else %}{{ t.notes or 'Aktif' }}{% endif %}</td>{% if current_user.role == 'kepala' %}<td>{% if not t.cancelled_at %}<details><summary>Batalkan</summary><form action="{{ url_for('transaction_cancel', transaction_id=t.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Alasan wajib</label><input name="reason" maxlength="255" required><button class="button secondary" type="submit">Konfirmasi</button></form></details>{% else %}—{% endif %}</td>{% endif %}</tr>{% endfor %}
 </tbody></table></div>{% else %}<p class="empty">Tidak ada transaksi yang cocok dengan filter.</p>{% endif %}
 </section>
 {% endblock %}

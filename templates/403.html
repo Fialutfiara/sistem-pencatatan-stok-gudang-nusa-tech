@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Akses Ditolak · Nusa Tech{% endblock %}
+{% block content %}
+<section class="form-card">
+  <div class="eyebrow">AKSES TERBATAS</div>
+  <h1>Akses ditolak</h1>
+  <p class="muted">Role akun Anda tidak memiliki izin untuk halaman atau tindakan ini.</p>
+  <a class="button primary" href="{{ url_for('dashboard') }}">Kembali ke dashboard</a>
+</section>
+{% endblock %}

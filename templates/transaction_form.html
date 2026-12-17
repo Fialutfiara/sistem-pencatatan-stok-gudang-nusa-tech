@@ -6,7 +6,7 @@
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Produk</label><select name="product_id" required><option value="">Pilih produk</option>{% for product in products %}<option value="{{ product.id }}">{{ product.name }} — stok {{ product.current_stock }} unit</option>{% endfor %}</select>
-    <label>Jenis transaksi</label><select name="type" required><option value="">Pilih jenis transaksi</option><option value="masuk">Barang masuk (+ stok)</option><option value="keluar">Barang keluar (− stok)</option></select>
+    <label>Jenis transaksi</label><select name="type" required><option value="">Pilih jenis transaksi</option><option value="masuk" {% if default_type == 'masuk' %}selected{% endif %}>Barang masuk (+ stok)</option><option value="keluar" {% if default_type == 'keluar' %}selected{% endif %}>Barang keluar (− stok)</option></select>
     <div class="two-col"><div><label>Jumlah (unit)</label><input type="number" name="quantity" min="1" required placeholder="Contoh: 10"></div><div><label>Tanggal transaksi</label><input type="date" name="transaction_date" value="{{ today }}" required></div></div>
     <label>Catatan (opsional)</label><input name="notes" maxlength="255" placeholder="Contoh: Pembelian dari pemasok">
     <div class="notice">Pastikan jenis transaksi dan jumlah sesuai kondisi fisik barang. Barang keluar tidak dapat melebihi stok tersedia.</div>

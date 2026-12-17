@@ -7,7 +7,7 @@
 <a class="category-card" href="{{ url_for('category_detail', category_id=category.id) }}">
   <div class="category-icon">{{ '▣' if 'Elektronik' in category.name else '⌘' }}</div>
   <h2>{{ category.name }}</h2>
-  <p>{{ category.products|length }} jenis produk</p>
+  <p>{{ category.products|selectattr('is_active')|list|length }} jenis produk aktif</p>
   <span class="card-link">Lihat produk →</span>
 </a>
 {% endfor %}

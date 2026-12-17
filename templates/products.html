@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Semua Produk · Nusa Tech{% endblock %}
 {% block content %}
-<div class="page-heading"><div><div class="eyebrow">MASTER DATA</div><h1>Semua Produk</h1><p class="muted">Daftar seluruh produk yang dikelola toko.</p></div><a class="button primary" href="{{ url_for('product_add') }}">+ Tambah produk</a></div>
+<div class="page-heading"><div><div class="eyebrow">MASTER DATA</div><h1>Semua Produk</h1><p class="muted">Daftar seluruh produk yang dikelola toko.</p></div>{% if current_user.role == 'kepala' %}<a class="button primary" href="{{ url_for('product_add') }}">+ Tambah produk</a>{% endif %}</div>
 <section class="panel">
 {% if products %}<div class="table-wrap"><table><thead><tr><th>ID</th><th>Nama produk</th><th>Kategori</th><th>Stok</th><th>Aksi</th></tr></thead><tbody>
-{% for product in products %}<tr><td>PR-{{ '%04d'|format(product.id) }}</td><td><strong>{{ product.name }}</strong></td><td>{{ product.category.name }}</td><td>{{ product.current_stock }} unit</td><td><a href="{{ url_for('product_edit', product_id=product.id) }}">Edit</a> · <a href="{{ url_for('history', product_id=product.id) }}">Riwayat</a></td></tr>{% endfor %}
+{% for product in products %}<tr><td>PR-{{ '%04d'|format(product.id) }}</td><td><strong>{{ product.name }}</strong></td><td>{{ product.category.name }}</td><td>{{ product.current_stock }} / min {{ product.minimum_stock }} unit</td><td>{% if current_user.role == 'kepala' %}<a href="{{ url_for('product_edit', product_id=product.id) }}">Edit</a> · <form class="inline-form" action="{{ url_for('product_deactivate', product_id=product.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">Nonaktifkan</button></form> · {% endif %}<a href="{{ url_for('history', product_id=product.id) }}">Riwayat</a></td></tr>{% endfor %}
 </tbody></table></div>{% else %}<p class="empty">Belum ada produk.</p>{% endif %}
 </section>
 {% endblock %}

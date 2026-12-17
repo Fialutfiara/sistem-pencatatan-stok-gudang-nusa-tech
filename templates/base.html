@@ -8,14 +8,30 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{{ url_for('dashboard') }}">NUSA TECH <span>INVENTORY</span></a>
-    {% if session.get("authenticated") %}
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-icon" aria-hidden="true">NT</span>
+      <span class="brand-copy">NUSA TECH<small>Sistem Persediaan</small></span>
+    </a>
+    {% if current_user %}
       <nav>
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('categories') }}">Kategori</a>
-        <a href="{{ url_for('products') }}">Produk</a>
-        <a href="{{ url_for('transaction_add') }}">Catat Stok</a>
-        <a href="{{ url_for('history') }}">Riwayat</a>
+        <span class="role-badge">{{ role_names[current_user.role] }}</span>
+        {% if current_user.role in ('petugas', 'kepala') %}
+          <a href="{{ url_for('categories') }}">Kategori</a>
+          <a href="{{ url_for('products') }}">Barang</a>
+          <a href="{{ url_for('transaction_add') }}">Catat Nota</a>
+        {% endif %}
+        {% if current_user.role in ('petugas', 'kepala', 'owner') %}
+          <a href="{{ url_for('history') }}">Riwayat</a>
+        {% endif %}
+        {% if current_user.role in ('kepala', 'owner') %}
+          <a href="{{ url_for('activity') }}">Log aktivitas</a>
+          <a href="{{ url_for('report_export') }}">Ekspor laporan</a>
+        {% endif %}
+        {% if current_user.role == 'kepala' %}
+          <a href="{{ url_for('users') }}">Akun Petugas</a>
+        {% endif %}
+        <a href="{{ url_for('change_password') }}">Akun saya</a>
         <form class="logout-form" action="{{ url_for('logout') }}" method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="link-button" type="submit">Keluar</button>
@@ -23,7 +39,7 @@
       </nav>
     {% endif %}
   </header>
-  <main class="container">
+  <main class="container {{ 'container-auth' if not current_user else '' }}">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         {% for category, message in messages %}
