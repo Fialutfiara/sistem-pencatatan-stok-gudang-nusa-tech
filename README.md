@@ -1,6 +1,6 @@
-# Sistem Persediaan Toko Nusa Tech
+# Sistem Pencatatan Stok Gudang Nusa Tech
 
-Aplikasi persediaan berbasis Flask dengan tiga role: Petugas, Kepala, dan Owner. Role membatasi menu serta tindakan di server. Dashboard setiap role menampilkan empat kartu yang dihitung dari data aplikasi.
+Aplikasi pencatatan stok gudang berbasis Flask dengan tiga role: Petugas, Kepala, dan Owner. Role membatasi menu serta tindakan di server. Dashboard setiap role menampilkan empat kartu yang dihitung dari data aplikasi.
 
 ## 1. Persyaratan
 - Python 3.10 atau lebih baru

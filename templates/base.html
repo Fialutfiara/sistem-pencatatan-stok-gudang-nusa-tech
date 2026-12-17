@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Nusa Tech Inventory{% endblock %}</title>
+  <title>{% block title %}Sistem Pencatatan Stok Gudang · Nusa Tech{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="{{ url_for('dashboard') }}">
       <span class="brand-icon" aria-hidden="true">NT</span>
-      <span class="brand-copy">NUSA TECH<small>Sistem Persediaan</small></span>
+      <span class="brand-copy">NUSA TECH<small>Sistem Pencatatan Stok Gudang</small></span>
     </a>
     {% if current_user %}
       <nav>
@@ -49,6 +49,6 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
-  <footer>Nusa Tech · Sistem Persediaan Barang</footer>
+  <footer>Nusa Tech · Sistem Pencatatan Stok Gudang</footer>
 </body>
 </html>
