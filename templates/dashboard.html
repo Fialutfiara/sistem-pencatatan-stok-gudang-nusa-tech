@@ -6,6 +6,24 @@
     <p class="muted">{% if role == 'petugas' %}Ringkasan kerja gudang hari ini.{% elif role == 'kepala' %}Pantau persediaan, transaksi, dan aktivitas tim.{% else %}Ringkasan bisnis untuk membantu keputusan.{% endif %}</p>
   </div>
 </div>
+<section class="stats" aria-label="Indikator kinerja utama">
+  {% if role == 'petugas' %}
+  <article class="stat"><span>Nota hari ini</span><strong>{{ metrics.today_transaction_count }}</strong><small>transaksi</small></article>
+  <article class="stat"><span>Barang masuk hari ini</span><strong>{{ metrics.today_incoming }}</strong><small>unit</small></article>
+  <article class="stat"><span>Barang keluar hari ini</span><strong>{{ metrics.today_outgoing }}</strong><small>unit</small></article>
+  <article class="stat"><span>Produk stok menipis</span><strong>{{ metrics.low_stock|length }}</strong><small>produk</small></article>
+  {% elif role == 'kepala' %}
+  <article class="stat"><span>Produk aktif</span><strong>{{ metrics.product_count }}</strong><small>produk</small></article>
+  <article class="stat"><span>Stok di bawah minimum</span><strong>{{ metrics.low_stock|length }}</strong><small>produk</small></article>
+  <article class="stat"><span>Transaksi hari ini</span><strong>{{ metrics.today_transaction_count }}</strong><small>nota</small></article>
+  <article class="stat"><span>Pergerakan stok hari ini</span><strong>{{ metrics.today_incoming + metrics.today_outgoing }}</strong><small>unit masuk + keluar</small></article>
+  {% else %}
+  <article class="stat"><span>Produk aktif</span><strong>{{ metrics.product_count }}</strong><small>produk</small></article>
+  <article class="stat"><span>Total persediaan</span><strong>{{ metrics.total_stock }}</strong><small>unit</small></article>
+  <article class="stat"><span>Barang keluar 30 hari</span><strong>{{ metrics.outgoing_30_days }}</strong><small>unit</small></article>
+  <article class="stat"><span>Produk tanpa pergerakan</span><strong>{{ metrics.idle_product_count }}</strong><small>stok positif · 30 hari</small></article>
+  {% endif %}
+</section>
 <div class="dashboard-grid">
   {% if role == 'petugas' %}
   <article class="dash-card"><h2>Catat nota</h2><p class="muted">Pilih jenis pergerakan barang yang akan dicatat.</p><div class="dash-actions"><a class="button primary" href="{{ url_for('transaction_add', type='masuk') }}">Nota masuk</a><a class="button secondary" href="{{ url_for('transaction_add', type='keluar') }}">Nota keluar</a></div></article>

@@ -89,6 +89,39 @@ class RoleWorkflowTests(unittest.TestCase):
             response = self.client.get("/dashboard")
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.data.count(b'class="dash-card"'), 4)
+            self.assertEqual(response.data.count(b'class="stat"'), 4)
+
+    def test_dashboard_kpis_exclude_cancelled_and_out_of_period_transactions(self):
+        with inventory.app.app_context():
+            head = inventory.User.query.filter_by(username="kepala").one()
+            today = inventory.date.today()
+            outgoing = inventory.StockTransaction(
+                product_id=self.product_id, user_id=head.id, type="keluar",
+                quantity=4, transaction_date=today,
+            )
+            cancelled = inventory.StockTransaction(
+                product_id=self.product_id, user_id=head.id, type="keluar",
+                quantity=6, transaction_date=today, cancelled_at=inventory.utcnow(),
+            )
+            old = inventory.StockTransaction(
+                product_id=self.product_id, user_id=head.id, type="keluar",
+                quantity=8, transaction_date=today - inventory.timedelta(days=30),
+            )
+            idle_product = inventory.Product(
+                name="Mouse", category_id=self.category_id,
+                current_stock=3, minimum_stock=5,
+            )
+            inventory.db.session.add_all([outgoing, cancelled, old, idle_product])
+            inventory.db.session.commit()
+
+            metrics = inventory.dashboard_metrics()
+
+        self.assertEqual(metrics["today_transaction_count"], 2)
+        self.assertEqual(metrics["today_incoming"], 10)
+        self.assertEqual(metrics["today_outgoing"], 4)
+        self.assertEqual(metrics["outgoing_30_days"], 4)
+        self.assertEqual(metrics["idle_product_count"], 1)
+        self.assertEqual(len(metrics["idle_products"]), 1)
 
     def test_role_permissions_are_enforced_by_routes(self):
         self.login("petugas")

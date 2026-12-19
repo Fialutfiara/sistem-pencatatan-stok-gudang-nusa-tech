@@ -292,6 +292,7 @@ def active_transactions_query():
 def dashboard_metrics():
     products = active_products_query().all()
     total_stock = sum(product.current_stock for product in products)
+    today = date.today()
     incoming = db.session.query(func.coalesce(func.sum(StockTransaction.quantity), 0)).filter(
         StockTransaction.type == "masuk", StockTransaction.cancelled_at.is_(None)
     ).scalar()
@@ -303,10 +304,21 @@ def dashboard_metrics():
         key=lambda p: p.minimum_stock - p.current_stock,
         reverse=True,
     )
+    today_totals = db.session.query(
+        StockTransaction.type,
+        func.count(StockTransaction.id).label("transaction_count"),
+        func.coalesce(func.sum(StockTransaction.quantity), 0).label("units"),
+    ).filter(
+        StockTransaction.cancelled_at.is_(None),
+        StockTransaction.transaction_date == today,
+    ).group_by(StockTransaction.type).all()
+    today_transaction_count = sum(row.transaction_count for row in today_totals)
+    today_incoming = next((row.units for row in today_totals if row.type == "masuk"), 0)
+    today_outgoing = next((row.units for row in today_totals if row.type == "keluar"), 0)
     recent = active_transactions_query().join(Product).filter(
         Product.is_active.is_(True)
     ).order_by(StockTransaction.transaction_date.desc(), StockTransaction.id.desc()).limit(5).all()
-    since = date.today() - timedelta(days=30)
+    since = today - timedelta(days=29)
     outgoing_products = db.session.query(
         Product, func.sum(StockTransaction.quantity).label("units")
     ).join(StockTransaction).filter(
@@ -314,27 +326,44 @@ def dashboard_metrics():
         StockTransaction.type == "keluar",
         StockTransaction.cancelled_at.is_(None),
         StockTransaction.transaction_date >= since,
+        StockTransaction.transaction_date <= today,
     ).group_by(Product.id).order_by(func.sum(StockTransaction.quantity).desc()).limit(5).all()
+    outgoing_30_days = db.session.query(
+        func.coalesce(func.sum(StockTransaction.quantity), 0)
+    ).filter(
+        StockTransaction.type == "keluar",
+        StockTransaction.cancelled_at.is_(None),
+        StockTransaction.transaction_date >= since,
+        StockTransaction.transaction_date <= today,
+    ).scalar()
     active_ids = [product.id for product in products]
     moved_ids = db.session.query(StockTransaction.product_id).filter(
         StockTransaction.type == "keluar",
         StockTransaction.cancelled_at.is_(None),
         StockTransaction.transaction_date >= since,
+        StockTransaction.transaction_date <= today,
     ).distinct()
-    idle = Product.query.filter(
+    idle_query = active_products_query().filter(
         Product.is_active.is_(True),
         Product.current_stock > 0,
         ~Product.id.in_(moved_ids),
-    ).order_by(Product.current_stock.desc()).limit(8).all() if active_ids else []
+    )
+    idle_product_count = idle_query.count() if active_ids else 0
+    idle = idle_query.order_by(Product.current_stock.desc()).limit(8).all() if active_ids else []
     return {
         "product_count": len(products),
         "total_stock": total_stock,
         "incoming": incoming,
         "outgoing": outgoing,
+        "today_transaction_count": today_transaction_count,
+        "today_incoming": today_incoming,
+        "today_outgoing": today_outgoing,
+        "outgoing_30_days": outgoing_30_days,
         "low_stock": low_stock,
         "recent": recent,
         "top_outgoing": outgoing_products,
         "idle_products": idle,
+        "idle_product_count": idle_product_count,
     }
 
 
