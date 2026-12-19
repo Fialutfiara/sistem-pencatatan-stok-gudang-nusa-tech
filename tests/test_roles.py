@@ -82,14 +82,36 @@ class RoleWorkflowTests(unittest.TestCase):
             },
         )
 
-    def test_role_dashboards_have_four_data_cards(self):
+    def test_role_dashboards_embed_kpis_in_four_data_cards(self):
+        kpis = {
+            "petugas": (
+                b"Nota hari ini",
+                b"Barang masuk hari ini",
+                b"Barang keluar hari ini",
+                b"Produk stok menipis",
+            ),
+            "kepala": (
+                b"Produk aktif",
+                b"Stok di bawah minimum",
+                b"Transaksi hari ini",
+                b"Pergerakan stok hari ini",
+            ),
+            "owner": (
+                b"Produk aktif",
+                b"Total persediaan",
+                b"Barang keluar 30 hari",
+                b"Produk tanpa stok keluar",
+            ),
+        }
         for role in ("petugas", "kepala", "owner"):
             self.client = inventory.app.test_client()
             self.login(role)
             response = self.client.get("/dashboard")
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.data.count(b'class="dash-card"'), 4)
-            self.assertEqual(response.data.count(b'class="stat"'), 4)
+            self.assertNotIn(b'class="stat"', response.data)
+            for label in kpis[role]:
+                self.assertIn(label, response.data)
 
     def test_dashboard_kpis_exclude_cancelled_and_out_of_period_transactions(self):
         with inventory.app.app_context():

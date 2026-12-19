@@ -6,28 +6,18 @@
     <p class="muted">{% if role == 'petugas' %}Ringkasan kerja gudang hari ini.{% elif role == 'kepala' %}Pantau persediaan, transaksi, dan aktivitas tim.{% else %}Ringkasan bisnis untuk membantu keputusan.{% endif %}</p>
   </div>
 </div>
-<section class="stats" aria-label="Indikator kinerja utama">
-  {% if role == 'petugas' %}
-  <article class="stat"><span>Nota hari ini</span><strong>{{ metrics.today_transaction_count }}</strong><small>transaksi</small></article>
-  <article class="stat"><span>Barang masuk hari ini</span><strong>{{ metrics.today_incoming }}</strong><small>unit</small></article>
-  <article class="stat"><span>Barang keluar hari ini</span><strong>{{ metrics.today_outgoing }}</strong><small>unit</small></article>
-  <article class="stat"><span>Produk stok menipis</span><strong>{{ metrics.low_stock|length }}</strong><small>produk</small></article>
-  {% elif role == 'kepala' %}
-  <article class="stat"><span>Produk aktif</span><strong>{{ metrics.product_count }}</strong><small>produk</small></article>
-  <article class="stat"><span>Stok di bawah minimum</span><strong>{{ metrics.low_stock|length }}</strong><small>produk</small></article>
-  <article class="stat"><span>Transaksi hari ini</span><strong>{{ metrics.today_transaction_count }}</strong><small>nota</small></article>
-  <article class="stat"><span>Pergerakan stok hari ini</span><strong>{{ metrics.today_incoming + metrics.today_outgoing }}</strong><small>unit masuk + keluar</small></article>
-  {% else %}
-  <article class="stat"><span>Produk aktif</span><strong>{{ metrics.product_count }}</strong><small>produk</small></article>
-  <article class="stat"><span>Total persediaan</span><strong>{{ metrics.total_stock }}</strong><small>unit</small></article>
-  <article class="stat"><span>Barang keluar 30 hari</span><strong>{{ metrics.outgoing_30_days }}</strong><small>unit</small></article>
-  <article class="stat"><span>Produk tanpa stok keluar</span><strong>{{ metrics.idle_product_count }}</strong><small>stok positif · 30 hari</small></article>
-  {% endif %}
-</section>
 <div class="dashboard-grid">
   {% if role == 'petugas' %}
-  <article class="dash-card"><h2>Catat nota</h2><p class="muted">Pilih jenis pergerakan barang yang akan dicatat.</p><div class="dash-actions"><a class="button primary" href="{{ url_for('transaction_add', type='masuk') }}">Nota masuk</a><a class="button secondary" href="{{ url_for('transaction_add', type='keluar') }}">Nota keluar</a></div></article>
-  <article class="dash-card"><h2>Stok menipis <span class="badge warning-badge">{{ metrics.low_stock|length }}</span></h2><p class="muted">Stok di bawah batas minimum.</p>
+  <article class="dash-card"><h2>Catat nota</h2><p class="muted">Pilih jenis pergerakan barang yang akan dicatat.</p>
+    <div class="card-kpis" aria-label="Kinerja transaksi hari ini">
+      <div class="card-kpi"><span>Nota hari ini</span><strong>{{ metrics.today_transaction_count }}</strong><small>transaksi</small></div>
+      <div class="card-kpi"><span>Barang masuk hari ini</span><strong>{{ metrics.today_incoming }}</strong><small>unit</small></div>
+      <div class="card-kpi"><span>Barang keluar hari ini</span><strong>{{ metrics.today_outgoing }}</strong><small>unit</small></div>
+    </div>
+    <div class="dash-actions"><a class="button primary" href="{{ url_for('transaction_add', type='masuk') }}">Nota masuk</a><a class="button secondary" href="{{ url_for('transaction_add', type='keluar') }}">Nota keluar</a></div>
+  </article>
+  <article class="dash-card"><h2>Stok menipis</h2><p class="muted">Stok di bawah batas minimum.</p>
+    <div class="card-kpi"><span>Produk stok menipis</span><strong>{{ metrics.low_stock|length }}</strong><small>produk</small></div>
     {% for product in metrics.low_stock[:5] %}<div class="dash-row"><strong>{{ product.name }}</strong><span>{{ product.current_stock }} / min {{ product.minimum_stock }}</span></div>{% else %}<p class="empty">Tidak ada stok menipis.</p>{% endfor %}
   </article>
   <article class="dash-card"><h2>Total stok</h2><p class="muted">Persediaan aktif saat ini.</p><div class="metric">{{ metrics.total_stock }} <small>unit</small></div><p>{{ metrics.product_count }} jenis produk aktif</p></article>
@@ -35,14 +25,17 @@
     {% for item in metrics.recent %}<div class="dash-row"><span>{{ item.product.name }}<small>{{ item.transaction_date.strftime('%d-%m-%Y') }}</small></span><span class="pill {{ item.type }}">{{ item.type|capitalize }} {{ item.quantity }}</span></div>{% else %}<p class="empty">Belum ada transaksi.</p>{% endfor %}
   </article>
   {% elif role == 'kepala' %}
-  <article class="dash-card"><h2>Stok menipis <span class="badge warning-badge">{{ metrics.low_stock|length }}</span></h2><p class="muted">Produk yang perlu diperiksa.</p>
+  <article class="dash-card"><h2>Stok menipis</h2><p class="muted">Produk yang perlu diperiksa.</p>
+    <div class="card-kpi"><span>Stok di bawah minimum</span><strong>{{ metrics.low_stock|length }}</strong><small>produk</small></div>
     {% for product in metrics.low_stock[:5] %}<div class="dash-row"><strong>{{ product.name }}</strong><span>{{ product.current_stock }} / min {{ product.minimum_stock }}</span></div>{% else %}<p class="empty">Tidak ada stok menipis.</p>{% endfor %}
   </article>
-  <article class="dash-card"><h2>Total stok</h2><p class="muted">Ringkasan persediaan aktif.</p><div class="metric">{{ metrics.total_stock }} <small>unit</small></div><p>{{ metrics.product_count }} jenis · {{ metrics.incoming }} masuk · {{ metrics.outgoing }} keluar</p></article>
+  <article class="dash-card"><h2>Total stok</h2><p class="muted">Ringkasan persediaan aktif.</p><div class="metric">{{ metrics.total_stock }} <small>unit</small></div><div class="card-kpi"><span>Produk aktif</span><strong>{{ metrics.product_count }}</strong><small>produk</small></div><p>{{ metrics.incoming }} masuk · {{ metrics.outgoing }} keluar</p></article>
   <article class="dash-card"><h2>Transaksi terbaru</h2><p class="muted">Lima nota terakhir.</p>
+    <div class="card-kpi"><span>Transaksi hari ini</span><strong>{{ metrics.today_transaction_count }}</strong><small>nota</small></div>
     {% for item in metrics.recent %}<div class="dash-row"><span>{{ item.product.name }}<small>{{ item.transaction_date.strftime('%d-%m-%Y') }}</small></span><span class="pill {{ item.type }}">{{ item.type|capitalize }} {{ item.quantity }}</span></div>{% else %}<p class="empty">Belum ada transaksi.</p>{% endfor %}
   </article>
   <article class="dash-card"><h2>Log aktivitas</h2><p class="muted">Perubahan terbaru oleh pengguna.</p>
+    <div class="card-kpi"><span>Pergerakan stok hari ini</span><strong>{{ metrics.today_incoming + metrics.today_outgoing }}</strong><small>unit masuk + keluar</small></div>
     {% for item in recent_logs %}<div class="dash-row"><span>{{ item.details }}<small>{{ item.created_at.strftime('%d-%m-%Y %H:%M') }} · {{ item.actor.username if item.actor else 'Sistem' }}</small></span></div>{% else %}<p class="empty">Belum ada aktivitas.</p>{% endfor %}
     <a href="{{ url_for('activity') }}">Lihat log aktivitas →</a>
   </article>
@@ -51,12 +44,14 @@
     {% for product in metrics.low_stock[:3] %}<div class="dash-row"><strong>{{ product.name }}</strong><span>{{ product.current_stock }} / min {{ product.minimum_stock }}</span></div>{% else %}<p class="empty">Tidak ada stok menipis.</p>{% endfor %}
   </article>
   <article class="dash-card"><h2>Barang paling banyak keluar <span class="badge">30 hari</span></h2><p class="muted">Produk dengan pergerakan keluar terbesar.</p>
+    <div class="card-kpi"><span>Barang keluar 30 hari</span><strong>{{ metrics.outgoing_30_days }}</strong><small>unit</small></div>
     {% for product, units in metrics.top_outgoing %}<div class="dash-row"><strong>{{ product.name }}</strong><span>{{ units }} unit</span></div>{% else %}<p class="empty">Belum ada barang keluar dalam 30 hari terakhir.</p>{% endfor %}
   </article>
-  <article class="dash-card"><h2>Produk tidak bergerak <span class="badge warning-badge">{{ metrics.idle_products|length }}</span></h2><p class="muted">Tidak ada barang keluar dalam 30 hari.</p>
+  <article class="dash-card"><h2>Produk tidak bergerak</h2><p class="muted">Tidak ada barang keluar dalam 30 hari.</p>
+    <div class="card-kpi"><span>Produk tanpa stok keluar</span><strong>{{ metrics.idle_product_count }}</strong><small>stok positif · 30 hari</small></div>
     {% for product in metrics.idle_products %}<div class="dash-row"><strong>{{ product.name }}</strong><span>{{ product.current_stock }} unit</span></div>{% else %}<p class="empty">Semua stok memiliki pergerakan.</p>{% endfor %}
   </article>
-  <article class="dash-card"><h2>Total stok</h2><p class="muted">Ukuran persediaan saat ini.</p><div class="metric">{{ metrics.total_stock }} <small>unit</small></div><p>{{ metrics.product_count }} jenis · {{ metrics.incoming }} masuk · {{ metrics.outgoing }} keluar</p></article>
+  <article class="dash-card"><h2>Total persediaan</h2><p class="muted">Ukuran persediaan saat ini.</p><div class="metric">{{ metrics.total_stock }} <small>unit</small></div><div class="card-kpi"><span>Produk aktif</span><strong>{{ metrics.product_count }}</strong><small>produk</small></div><p>{{ metrics.incoming }} masuk · {{ metrics.outgoing }} keluar</p></article>
   {% endif %}
 </div>
 {% endblock %}

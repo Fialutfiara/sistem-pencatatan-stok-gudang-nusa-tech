@@ -250,7 +250,6 @@ p {
 }
 
 .dash-card,
-.stat,
 .panel,
 .form-card,
 .login-card,
@@ -341,33 +340,40 @@ p {
   flex-wrap: wrap;
 }
 
-.stats {
+.card-kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
 }
 
-.stat {
-  padding: 19px;
+.card-kpi {
+  min-width: 0;
+  margin: 14px 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 
-.stat span {
+.card-kpis .card-kpi {
+  margin: 0;
+}
+
+.card-kpi span {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
-.stat strong {
-  display: inline-block;
-  margin-top: 8px;
+.card-kpi strong {
+  display: block;
+  margin-top: 4px;
   color: var(--ink);
-  font: 800 30px Manrope, sans-serif;
+  font: 800 24px/1.1 Manrope, sans-serif;
 }
 
-.stat small {
-  margin-left: 5px;
+.card-kpi small {
+  display: block;
   color: var(--muted);
   font-size: 11px;
 }
@@ -754,10 +760,6 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .dash-card,
   .panel {
     padding: 18px;
@@ -785,18 +787,6 @@ footer {
   .filters,
   .two-col {
     grid-template-columns: 1fr;
-  }
-
-  .stats {
-    gap: 10px;
-  }
-
-  .stat {
-    padding: 15px;
-  }
-
-  .stat strong {
-    font-size: 25px;
   }
 
   .form-card,
