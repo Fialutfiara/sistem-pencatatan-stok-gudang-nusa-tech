@@ -119,9 +119,9 @@ Paket Beginner gratis membatasi resource dan akses internet keluar; sesuai untuk
 - **Petugas:** melihat barang, riwayat, stok menipis, dan total stok; mencatat nota masuk/keluar; mengganti kata sandi sendiri.
 - **Kepala:** semua akses Petugas, mengelola produk dan akun Petugas, membatalkan nota dengan alasan, melihat log aktivitas, dan mengekspor laporan.
 - **Owner:** dashboard baca-saja, riwayat/log baca-saja, ekspor laporan, dan mengganti kata sandi sendiri.
-- Setiap dashboard menampilkan empat KPI sesuai peran: Petugas melihat nota dan unit masuk/keluar hari ini serta stok menipis; Kepala melihat jumlah produk aktif, stok menipis, transaksi, dan pergerakan stok hari ini; Owner melihat produk aktif, total persediaan, unit keluar, dan produk tanpa pergerakan dalam 30 hari.
+- Setiap dashboard menampilkan empat KPI sesuai peran: Petugas melihat nota dan unit masuk/keluar hari ini serta stok menipis; Kepala melihat jumlah produk aktif, stok menipis, transaksi, dan pergerakan stok hari ini; Owner melihat produk aktif, total persediaan, unit keluar, dan produk tanpa transaksi barang keluar dalam 30 hari.
 - Bagian KPI berada di atas empat kartu informasi dashboard. Stok menipis berarti stok saat ini di bawah batas minimum produk; transaksi yang dibatalkan tidak masuk hitungan KPI.
-- Periode 30 hari menghitung hari ini dan 29 hari sebelumnya. Produk tanpa pergerakan adalah produk aktif dengan stok positif yang tidak memiliki transaksi keluar pada periode tersebut.
+- Periode 30 hari menghitung hari ini dan 29 hari sebelumnya. Produk tanpa stok keluar adalah produk aktif dengan stok positif yang tidak memiliki transaksi keluar pada periode tersebut.
 - Akun dibuat melalui **Akun Petugas** oleh Kepala. Untuk membuat akun Owner setelah inisialisasi, jalankan `flask --app app create-user` di terminal yang memiliki akses database lalu pilih role `owner`.
 - Untuk mengganti username akun Kepala, jalankan `flask --app app rename-head` di terminal dan ikuti prompt. Perubahan dicatat di log aktivitas; kata sandi tidak berubah.
 - Jangan hapus produk/nota yang memiliki riwayat. Produk dinonaktifkan; pembatalan nota mempertahankan jejak audit dan mengoreksi stok.
